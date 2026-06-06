@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Baby, Camera, Heart, Flag } from "lucide-react";
 
-const API_URL = "http://localhost:8000";
+const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:8000";
 
 const CATEGORY_CONFIG = {
   Birth:     { icon: Baby,   color: "#6733c4", bg: "#f0e9ff" },

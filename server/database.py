@@ -1,7 +1,9 @@
+import os
 import sqlite3
 from pathlib import Path
 
-DB_PATH = Path(__file__).parent / "family.db"
+_default = Path(__file__).parent / "family.db"
+DB_PATH = Path(os.getenv("DB_PATH", str(_default)))
 
 
 def get_db():

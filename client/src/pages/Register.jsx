@@ -3,13 +3,14 @@ import { useNavigate, Link } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
 import { Eye, EyeOff } from "lucide-react";
 
-const API_URL = "http://localhost:8000";
+const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:8000";
 
 function Register() {
   const [name,        setName]        = useState("");
   const [email,       setEmail]       = useState("");
   const [password,    setPassword]    = useState("");
   const [confirm,     setConfirm]     = useState("");
+  const [inviteCode,  setInviteCode]  = useState("");
   const [showPass,    setShowPass]    = useState(false);
   const [error,       setError]       = useState("");
   const [loading,     setLoading]     = useState(false);
@@ -32,7 +33,7 @@ function Register() {
       const res = await fetch(`${API_URL}/api/auth/register`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, email, password }),
+        body: JSON.stringify({ name, email, password, invite_code: inviteCode }),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -115,6 +116,16 @@ function Register() {
               placeholder="Repeat your password"
               value={confirm}
               onChange={(e) => setConfirm(e.target.value)}
+              required
+            />
+
+            <label className="auth-label">Invite Code</label>
+            <input
+              className="auth-input"
+              type="text"
+              placeholder="Enter your invite code"
+              value={inviteCode}
+              onChange={(e) => setInviteCode(e.target.value)}
               required
             />
 

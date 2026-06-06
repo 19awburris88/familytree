@@ -14,8 +14,9 @@ from database import get_db, init_db
 from engine import calculate_relationship
 from auth import hash_password, verify_password, create_token, decode_token
 
-UPLOADS_DIR = Path(__file__).parent / "uploads"
-UPLOADS_DIR.mkdir(exist_ok=True)
+_default_uploads = Path(__file__).parent / "uploads"
+UPLOADS_DIR = Path(os.getenv("UPLOADS_DIR", str(_default_uploads)))
+UPLOADS_DIR.mkdir(parents=True, exist_ok=True)
 
 ALLOWED_ORIGINS = os.getenv("CORS_ORIGINS", "http://localhost:5173,http://localhost:5174").split(",")
 
@@ -28,7 +29,14 @@ async def lifespan(app: FastAPI):
     yield
 
 
-app = FastAPI(title="Family Legacy API", lifespan=lifespan)
+_prod = os.getenv("ENVIRONMENT") == "production"
+app = FastAPI(
+    title="Family Legacy API",
+    lifespan=lifespan,
+    docs_url=None if _prod else "/docs",
+    redoc_url=None if _prod else "/redoc",
+    openapi_url=None if _prod else "/openapi.json",
+)
 
 app.add_middleware(
     CORSMiddleware,
@@ -52,10 +60,13 @@ def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(_bearer
 
 # ── Pydantic models ────────────────────────────────────────────────────────
 
+INVITE_CODE = os.getenv("INVITE_CODE", "")
+
 class RegisterRequest(BaseModel):
     name: str
     email: str
     password: str
+    invite_code: str = ""
 
 class LoginRequest(BaseModel):
     email: str
@@ -79,6 +90,8 @@ class CreateMemoryRequest(BaseModel):
 
 @app.post("/api/auth/register")
 def register(req: RegisterRequest):
+    if INVITE_CODE and req.invite_code != INVITE_CODE:
+        raise HTTPException(status_code=403, detail="Invalid invite code")
     if len(req.password) < 6:
         raise HTTPException(status_code=400, detail="Password must be at least 6 characters")
     conn = get_db()

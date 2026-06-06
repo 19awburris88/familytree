@@ -2,7 +2,7 @@ import { useEffect, useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { Camera, Gift, Map, GitBranch, Users, Heart } from "lucide-react";
 
-const API_URL = "http://localhost:8000";
+const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:8000";
 
 function useCountUp(target, duration = 1400) {
   const [count, setCount] = useState(0);

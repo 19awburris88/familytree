@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Upload, FileText, BookOpen, Scale, GraduationCap, Folder, UtensilsCrossed } from "lucide-react";
 
-const API_URL = "http://localhost:8000";
+const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:8000";
 
 const CATEGORY_CONFIG = {
   Recipe:    { icon: UtensilsCrossed, color: "#e07b39", bg: "#fff3eb" },
